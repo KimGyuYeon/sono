@@ -1,0 +1,843 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=0"/>
+<title>소노 스마트케어 330</title>
+
+<!-- React & Tailwind Setup -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="js/jquery-3.6.0.min.js"></script>
+<script type="text/javascript">
+	$(function(){
+		$('#submitBtn').click(function() {
+			var name = $('#name').val().trim();
+			var phone = $('#phone').val().replace(/-/g, '');
+			var agree = $('#remember-check').is(':checked');
+			// 유효성 검사
+			if (!name) {
+				const name_popup_jquery = document.getElementById('name_popup');
+				name_popup_jquery.style.display = 'flex';
+
+				return;
+			}
+		   
+			if (!phone) {
+				const phone_popup_jquery = document.getElementById('phone_popup');
+				phone_popup_jquery.style.display = 'flex';
+				return;
+			}
+		   
+			if (!/^01[0-9]{8,9}$/.test(phone)) {
+				const phone_reg_popup_jquery = document.getElementById('phone_reg_popup');
+				phone_reg_popup_jquery.style.display = 'flex';
+				return;
+			}
+		   
+			if (!agree) {
+				const agree_popup_jquery = document.getElementById('agree_popup');
+				agree_popup_jquery.style.display = 'flex';
+				return;
+			}
+		   
+			$.ajax({
+				url: 'https://api.sono-smartcare330.com/api/customers',
+				type: 'POST',
+				contentType: 'application/json',
+				data: JSON.stringify({
+					name: name,
+					phone: phone,
+					agree: true
+				}),
+				success: function(response) {
+					console.log(response);
+					
+					if(response.success){
+						const submit_popup_jquery = document.getElementById('submit_popup');
+						submit_popup_jquery.style.display = 'flex';
+					}
+					else{
+						const error_popup_jquery = document.getElementById('error_popup');
+						error_popup_jquery.style.display = 'flex';
+					}
+					// 폼 초기화
+					$('#name').val('');
+					$('#phone').val('');
+					$('#remember-check').prop('checked', false);
+				},
+				error: function(xhr, status, error) {
+					console.error("error : " , status, error);
+					const error_popup_jquery = document.getElementById('error_popup');
+					error_popup_jquery.style.display = 'flex';
+					
+					// 폼 초기화
+					$('#name').val('');
+					$('#phone').val('');
+					$('#remember-check').prop('checked', false);
+				}
+			});
+		});
+
+		$('#name_popup_close').click(function() {
+			$('#name_popup').hide();
+		});
+
+		$('#phone_popup_close').click(function() {
+			$('#phone_popup').hide();
+		});
+
+		$('#phone_reg_popup_close').click(function() {
+			$('#phone_reg_popup').hide();
+		});
+
+		$('#agree_popup_close').click(function() {
+			$('#agree_popup').hide();
+		});
+
+		$('#submit_popup_close').click(function() {
+			$('#submit_popup').hide();
+		});
+
+		$('#error_popup_close').click(function() {
+			$('#error_popup').hide();
+		});
+	});
+</script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/floating.css" type="text/css">
+
+<style>
+body { font-family: 'Noto Sans KR', sans-serif; background-color: #ffffff; -webkit-font-smoothing: antialiased; }
+
+/* 메인 컬러: #1F355D (다크 네이비/블루) */
+.bg-sono { background-color: #1F355D; }
+.text-sono { color: #1F355D; }
+.border-sono { border-color: #1F355D; }
+
+/* 모바일 터치 최적화 */
+.touch-action-manipulation { touch-action: manipulation; }
+
+/* 단어 단위 줄바꿈 (모바일 가독성) */
+.break-keep { word-break: keep-all; }
+
+/* 스크롤바 커스텀 */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #f1f1f1; }
+::-webkit-scrollbar-thumb { background: #1F355D; border-radius: 3px; }
+
+/* 스크롤바 숨기기 */
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+.scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+html { scroll-behavior: smooth; }
+
+/* 가격표 테이블 스타일 */
+.price-table { border-collapse: separate; border-spacing: 0; width: 100%; border-top: 2px solid #1F355D; }
+.price-table th { background-color: #f8f9fa; color: #1F355D; font-weight: 700; white-space: nowrap; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; padding: 10px 5px; font-size: 13px; }
+.price-table td { border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; white-space: nowrap; font-size: 13px; color: #374151; padding: 8px 5px; vertical-align: middle; }
+.price-table th:last-child, .price-table td:last-child { border-right: none; }
+
+.price-table .header-cell { background-color: #e5e7eb; color: #1F355D; font-weight: 700; }
+.price-table .sum-row { background-color: #f3f4f6; color: #1F355D; font-weight: 700; }
+.price-table .refund-row { background-color: #eff6ff; }
+
+/* 테이블 가로 스크롤 힌트 */
+.scroll-hint::after {
+content: '';
+position: absolute;
+top: 0; right: 0; bottom: 0;
+width: 20px;
+background: linear-gradient(to right, transparent, rgba(0,0,0,0.05));
+pointer-events: none;
+}
+</style>
+</head>
+<body #terms-section>
+
+    
+<!-- 플로팅 배너 -->
+<div class="floating">
+    <div class="wrap">
+        <div class="callC">
+            <div class="callbox">
+                <button class="btn-call" onclick="location.href='tel:16601335'"><img src="./img/call.png" alt="전화상담"></button>
+            </div>
+        </div>
+        <div class="MemberCwrap">
+            <div class="login-wrapper">
+                <form method="post" action="서버의url" id="login-form">
+                    <div class="inputwrap">
+                        <div class="squre">
+                            <input type="text" name="Name" id="name" maxlength="5" placeholder="이름">
+                            <input type="tel" name="number" id="phone" maxlength="11" placeholder="연락처(숫자만입력)">
+                        </div>
+                        <div class="www">
+                            <label for="remember-check">
+                                <input type="checkbox" id="remember-check">개인정보수집동의
+                            </label>
+                             <button type="button" id="open-modal" class="btn-detail">자세히</button>                                    
+                       </div>
+                   </div>
+                </form>     
+            </div>    
+        </div>
+        <!-- login-wrapper form submit button -->
+        <div class="applybtn">
+            <div class="applybtnbox">
+                <button type="submit" id="submitBtn"><img src="./img/member.png" alt="가입상담신청"></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 자세히 팝업 -->
+<div id="popup-overlay" class="overlay">
+  <div class="popup-content">
+    <button class="btn-close">&times;</button>
+    <table class="info-table">
+      <thead>
+        <tr>
+          <th>항목</th>
+          <th>내용</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>수집 목적</td>
+          <td>고객상담 업무 및 상품 가입, 모집, 관리</td>
+        </tr>
+        <tr>
+          <td>수집 항목</td>
+          <td>성명, 연락처</td>
+        </tr>
+        <tr>
+          <td>보유/이용기간</td>
+          <td>동의일로부터 3년(기간 만료 또는 정보주체의 삭제 요청 시 지체없이 파기)</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="notice">※ 개인정보 수집·이용에 동의하지 않을 수 있으나, 미동의 시 상품 상담이 불가능합니다.</p>
+  </div>
+</div>
+<!-- 전화상담 팝업 -->
+<div id="popup-overlay1" class="overlay1">
+  <div class="popup-content1">
+    <button type="button" class="btn-phone-link" onclick="location.href='tel:1588-0000'">
+      1660-1335에 통화 연결
+    </button>
+    <button type="button" id="btn-close-popup1" class="btn-cancel-link">
+      취소
+    </button>
+  </div>
+</div>
+
+<!-- 이름 입력 -->
+<div class="info-popup" id="name_popup">
+  <div class="popup-content2">
+    <span class="popup-text2">이름을 입력해 주세요.</span>
+    <div class="close-btn2" id="name_popup_close">닫기</div>
+  </div>
+</div> 
+<!-- 연락처 입력 -->
+<div class="info-popup" id="phone_popup">
+  <div class="popup-content2">
+    <span class="popup-text2">연락처를 입력해 주세요.</span>
+    <div class="close-btn2" id="phone_popup_close">닫기</div>
+  </div>
+</div>
+<!-- 연락처 형식검증 -->
+<div class="info-popup" id="phone_reg_popup">
+  <div class="popup-content2">
+    <span class="popup-text2">올바른 연락처 형식이 아닙니다. (10-11자리)</span>
+    <div class="close-btn2" id="phone_reg_popup_close">닫기</div>
+  </div>
+</div> 
+<!-- 개인정보 수집동의 -->
+<div class="info-popup" id="agree_popup">
+  <div class="popup-content2">
+    <span class="popup-text2">개인정보수집동의를 해주세요.</span>
+    <div class="close-btn2" id="agree_popup_close">닫기</div>
+  </div>
+</div> 
+<!-- 상담신청이 완료 되었습니다 -->
+<div class="info-popup" id="submit_popup">
+  <div class="popup-content2">
+    <span class="popup-text2">상담신청이 완료 되었습니다.</span>
+    <div class="close-btn2" id="submit_popup_close">닫기</div>
+  </div>
+</div>
+<!-- 상담 신청시 에러난 경우 -->
+<div class="info-popup" id="error_popup">
+  <div class="popup-content2">
+    <span class="popup-text2">등록에 실패했습니다. 잠시 후 다시 시도해주세요.</span>
+    <div class="close-btn2" id="error_popup_close">닫기</div>
+  </div>
+</div>
+
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+const productData = {
+"330x2": [
+{ category: "TV", name: 'LG 55" UHD TV', detail: "스탠드 / 벽걸이", model: "55UT931C", image: "" },
+{ category: "Living", name: "LG 트롬 세탁기(21kg)", detail: "", model: "FG21WN", image: "" },
+{ category: "Living", name: "LG 트롬 건조기", detail: "", model: "RH10VTA", image: "" },
+{ category: "Living", name: "LG 스타일러", detail: "", model: "S3CMC", image: "" },
+{ category: "Living", name: "LG 오브제 코드제로 A7 청소기", detail: "", model: "A737WA", image: "" },
+{ category: "Living", name: "LG 공기청정기", detail: "", model: "AS305DWWA", image: "" },
+{ category: "Living", name: "LG 오브제 라이트온 온정 정수기", detail: "", model: "WD220MCB / WD220MNB", image: "" },
+{ category: "TV", name: '삼성 43" 더 세리프 TV', detail: "", model: "KQ43LSD01AFXKR", image: "" },
+{ category: "TV", name: '삼성 55" QLED TV', detail: "", model: "KQ55QF7SAFXKR", image: "" },
+{ category: "Kitchen", name: "삼성 양문형 냉장고", detail: "", model: "RS84DB5002CW", image: "" },
+{ category: "Kitchen", name: "삼성 비스포크 김치냉장고", detail: "", model: "RQ32C7612AP", image: "" },
+{ category: "Living", name: "삼성 벽걸이 에어컨(11평형)", detail: "", model: "AR60F11D11WS", image: "" },
+{ category: "Living", name: "삼성 그랑데 세탁기(21kg)", detail: "", model: "WF21DG6650BW", image: "" },
+{ category: "Living", name: "삼성 그랑데 건조기(21kg)", detail: "", model: "DV21DG8600BW", image: "" },
+{ category: "Living", name: "삼성 비스포크 에어드레서", detail: "", model: "DF18CG3100TR / DF18CG3100HR", image: "" },
+{ category: "Living", name: "삼성 비스포크 제트청소기", detail: "", model: "VS28D950ACB", image: "" },
+{ category: "Kitchen", name: "로렌힐스 스마트 싱크볼+음식물처리기", detail: "", model: "LH-SS001+SUS-2L1A", image: "" },
+{ category: "Living", name: "쿠쿠 무선청소기+음식물처리기", detail: "", model: "CVC-DEM2540UG+CFD-EFF201DCNW", image: "" },
+{ category: "Living", name: "쿠쿠 공기청정기(20평형)+음식물처리기", detail: "48개월", model: "AC-20T10FWH+CFD-EFF201DCNG", image: "" },
+{ category: "Kitchen", name: "쿠쿠 초소형 정수기(48개월)", detail: "", model: "CP-AMS100EBK 등 5종", image: "" },
+{ category: "Kitchen", name: "쿠쿠 얼음 정수기(48개월)", detail: "", model: "CP-SS100HWS 등 5종", image: "" },
+{ category: "Digital", name: '애플 아이패드 에어 11"(M3)', detail: "", model: "MC9W4KH/A", image: "" },
+{ category: "Kitchen", name: "SK매직 원코크 얼음물 정수기(36개월)", detail: "", model: "WPUIAC414SPS", image: "" },
+{ category: "Beauty", name: "에스테오 EP7 뷰티 디바이스", detail: "", model: "SE-5100", image: "" },
+{ category: "Living", name: "드리미 로봇청소기+진공청소기", detail: "", model: "L10s Ultra Gen2/G10", image: "" },
+{ category: "Living", name: "드리미 열풍건조 로봇청소기+진공청소기", detail: "", model: "L10s Heat/G10", image: "" },
+{ category: "Living", name: "드리미 고온세척 로봇청소기+진공청소기", detail: "", model: "L30s Pro Ultra Heat/G10", image: "" }
+],
+"330x3": [
+{ category: "TV", name: 'LG 55" OLED TV', detail: "", model: "OLED55B5KNA", image: "" },
+{ category: "TV", name: 'LG 75" UHD TV', detail: "", model: "75UT931C", image: "" },
+{ category: "TV", name: "LG 스탠바이미GO+공기청정기", detail: "", model: "27LX5QKNA / AS153HWWC", image: "" },
+{ category: "Kitchen", name: "LG 오브제 매직스페이스 냉장고", detail: "", model: "S836MRQ112", image: "" },
+{ category: "Kitchen", name: "LG 오브제 김치냉장고", detail: "", model: "Z330MPSF21", image: "" },
+{ category: "Living", name: "LG 오브제 세탁기(25kg)", detail: "", model: "FX25ENR / FX25GNR", image: "" },
+{ category: "Living", name: "LG 오브제 스타일러", detail: "", model: "SC5MHR60", image: "" },
+{ category: "Living", name: "LG 휘센 벽걸이 에어컨", detail: "", model: "SW13EK1WAS", image: "" },
+{ category: "Living", name: "LG 휘센 오브제 스탠드 에어컨", detail: "", model: "FQ18HDWHY1", image: "" },
+{ category: "Digital", name: 'LG 15" 그램 노트북', detail: "", model: "15Z90T-G.AP5AL", image: "" },
+{ category: "Kitchen", name: "LG 오브제 식기세척기", detail: "", model: "DFE6BGE / DUE6BGL1E", image: "" },
+{ category: "Living", name: "LG 오브제 AI 공기청정기", detail: "", model: "AS355NSNA / AS355NGNA", image: "" },
+{ category: "Living", name: "LG 오브제 코드제로 A9 AI", detail: "", model: "AI958WA", image: "" },
+{ category: "Living", name: "LG 코드제로 로보킹 AI", detail: "", model: "B93BHB", image: "" },
+{ category: "Kitchen", name: "LG 오브제 냉온정 정수기", detail: "", model: "WD524VC / WD524VH", image: "" },
+{ category: "TV", name: '삼성 75" UHD TV', detail: "", model: "KU75UF8030FXKR", image: "" },
+{ category: "TV", name: '삼성 65" QLED TV', detail: "", model: "KQ65QF7SAFXKR", image: "" },
+{ category: "Kitchen", name: "삼성 양문형 냉장고", detail: "", model: "RS84DG5602M9", image: "" },
+{ category: "Kitchen", name: "삼성 김치냉장고", detail: "", model: "RQ33DG71G1S9", image: "" },
+{ category: "Living", name: "삼성 그랑데 세탁기(25kg)", detail: "", model: "WF80F25BDW", image: "" },
+{ category: "Living", name: "삼성 그랑데 건조기(20kg)", detail: "", model: "DV80F20DDW", image: "" },
+{ category: "Living", name: "삼성 비스포크 에어드레서", detail: "", model: "DF24CB9900ER", image: "" },
+{ category: "Living", name: "삼성 비스포크 AI 스팀 로봇청소기", detail: "", model: "VR7MD97716G", image: "" },
+{ category: "Furniture", name: "소노시즌 매트리스SS+침구세트", detail: "", model: "스탠다드 SS+필로우+컴포터", image: "" },
+{ category: "Furniture", name: "소노시즌 매트리스K", detail: "", model: "스탠다드 미디엄/펌 K", image: "" },
+{ category: "Furniture", name: "아츠아크 소파(엘핀)", detail: "", model: "엘핀", image: "" },
+{ category: "Kitchen", name: "쿠쿠 얼음정수기(60개월)", detail: "", model: "CP-SS100HGW 등", image: "" },
+{ category: "Furniture", name: "쿠쿠 레스티노 매트리스SS+프레임", detail: "60개월방문", model: "CRM-A10SS / CRF-A10GSS", image: "" },
+{ category: "Health", name: "바디프랜드 마사지소파(파밀레S)", detail: "", model: "BFX-2120", image: "" },
+{ category: "Health", name: "바디프랜드 마사지소파(파밀레C)", detail: "", model: "BFX-2200", image: "" },
+{ category: "Kitchen", name: "SK매직 원코크 얼음물 정수기(60개월)", detail: "", model: "WPUIAC414SPS", image: "" },
+{ category: "Living", name: "드리미 올인원 로봇청소기", detail: "", model: "X50s Pro Master", image: "" }
+],
+"330x4": [
+{ category: "TV", name: 'LG 86" UHD TV', detail: "", model: "86UT931C", image: "" },
+{ category: "TV", name: 'LG 65" OLED TV', detail: "", model: "OLED65B5FNA", image: "" },
+{ category: "TV", name: 'LG 65" UHD TV + 스마트모니터', detail: "", model: "65UT931C0NA / 32U889SAW", image: "" },
+{ category: "Kitchen", name: "LG 오브제 베이직 냉장고", detail: "", model: "H875GBC012 / H875GBB012", image: "" },
+{ category: "Kitchen", name: "LG 오브제 김치냉장고 324L", detail: "", model: "Z334GBB151", image: "" },
+{ category: "Kitchen", name: "LG 오브제 김치냉장고 505L", detail: "", model: "Z509MHHF23", image: "" },
+{ category: "Living", name: "LG 오브제 건조기(25kg)", detail: "", model: "RD25GSG 등", image: "" },
+{ category: "Living", name: "LG 오브제 세탁기(21kg)+건조기(19kg)", detail: "", model: "RD25ESE", image: "" },
+{ category: "Living", name: "LG 휘센 오브제 위너 2in1", detail: "18+6평", model: "FQ18HDWHY2", image: "" },
+{ category: "Living", name: "LG 오브제 뷰II 2in1", detail: "18+6평", model: "FQ18FU1EA2", image: "" },
+{ category: "Living", name: "LG 오브제컬렉션 스타일러", detail: "", model: "SC5GMR80A", image: "" },
+{ category: "Digital", name: 'LG 17" 그램 AI 노트북', detail: "", model: "17Z90T-G.AA7DL", image: "" },
+{ category: "Health", name: "LG 오브제 안마의자(아르테)+공기청정기", detail: "", model: "MH20BR / AS153HWWC", image: "" },
+{ category: "Living", name: "LG 로보킹 AI 로봇청소기", detail: "", model: "B95AWBH", image: "" },
+{ category: "Living", name: "LG 오브제 청소기+공기청정기", detail: "", model: "AI948WA / AS195DWWA", image: "" },
+{ category: "Kitchen", name: "LG 오브제 얼음 정수기", detail: "", model: "WD721RK / WD721RH", image: "" },
+{ category: "TV", name: "삼성 85'' UHD TV + 사운드바", detail: "", model: "KU85UF8030FXKR+HW-B400F/KR", image: "" },
+{ category: "TV", name: "삼성 75'' UHD TV + AI도어캠", detail: "", model: "KU75UF8030FXKR + AI도어캠", image: "" },
+{ category: "TV", name: "삼성 75'' QLED TV + 사운드바", detail: "", model: "KQ75QF7SAFXKR / HW-B400F/KR", image: "" },
+{ category: "TV", name: '삼성 55" 더 세리프 TV + 무빙패키지', detail: "", model: "KQ55LSD01AFXKR / LS32DM503EK-ST", image: "" },
+{ category: "Kitchen", name: "삼성 비스포크 김치냉장고", detail: "", model: "RK70F49M2GD 등", image: "" },
+{ category: "Kitchen", name: "삼성 비스포크 김치냉장고(키친핏)", detail: "", model: "RK70F42M2A 등", image: "" },
+{ category: "Kitchen", name: "삼성 비스포크 냉장고(902L)", detail: "", model: "RM70F90M1ZD", image: "" },
+{ category: "Kitchen", name: "삼성 비스포크 냉장고(884L)", detail: "", model: "RM70F90Q2A 등", image: "" },
+{ category: "Kitchen", name: "삼성 비스포크 키친핏 냉장고(640L)", detail: "", model: "RM70F63R2A 등", image: "" },
+{ category: "Living", name: "삼성 비스포크 에어드레서+공기청정기", detail: "", model: "DF24CB9900ER / AX100N9080WD", image: "" },
+{ category: "Living", name: "삼성 그랑데 세탁기(21kg)+건조기(21kg)", detail: "", model: "WF21DG6650BW+DV21DG8600BW", image: "" },
+{ category: "Living", name: "삼성 비스포크 무풍 에어컨(19평)", detail: "", model: "AF70F19D11WZS", image: "" },
+{ category: "Living", name: "삼성 홈멀티 에어컨(17평+6평)", detail: "", model: "AF70F17D11WRS", image: "" },
+{ category: "Digital", name: "삼성 갤럭시북5 Pro 360", detail: "", model: "NT960QHA-KC51G", image: "" },
+{ category: "Living", name: "삼성 비스포크 제트 AI+공기청정기", detail: "", model: "VS90F40CNG+AX033DB900UGD", image: "" },
+{ category: "Living", name: "삼성 비스포크 스팀 로봇+제트청소기", detail: "", model: "VR7MD96516G+VS28D950ACB", image: "" },
+{ category: "Furniture", name: "소노시즌 매트리스K+사계절매트K", detail: "", model: "어드밴스미디엄K+EMF450", image: "" },
+{ category: "Furniture", name: "소노시즌 매트리스SS+프레임SS", detail: "", model: "스탠다드 SS+코지 스위트SS", image: "" },
+{ category: "Furniture", name: "소노시즌 매트리스K+프레임Q/K", detail: "", model: "스탠다드 K+코지 엣지Q/K", image: "" },
+{ category: "Furniture", name: "소노시즌 컴포터블+삼성 무빙스타일", detail: "", model: "컴포터블K+코지엣지K+무빙스타일", image: "" },
+{ category: "Digital", name: '애플 아이패드 프로 11"(M5) 세트', detail: "", model: "MDWK4KH/A+MX2D3KH/A+MW983FE/A", image: "" },
+{ category: "Digital", name: '애플 맥북 에어 13"(M4) 세트', detail: "", model: "MW0X3KH/A / MXK53KH/A / DC-6107", image: "" },
+{ category: "Kitchen", name: "쿠쿠 슬림 얼음정수기+음식물처리기", detail: "60개월", model: "CP-AHS100HEG + CFD-EFF201DCNG", image: "" },
+{ category: "Living", name: "쿠쿠 얼음정수기+공기청정기", detail: "60개월/48개월", model: "CP-SS100HWS + AC-35U10FWS", image: "" },
+{ category: "Living", name: "쿠쿠 얼음정수기+인스퓨어 비데", detail: "60개월/60개월", model: "CP-SS100HWS + CBT-IS1031RW", image: "" },
+{ category: "Living", name: "쿠쿠 50평형 대용량 공기청정기", detail: "60개월방문", model: "AC-52AB10FNW", image: "" },
+{ category: "Furniture", name: "쿠쿠 레스티노 매트리스Q+프레임", detail: "60개월방문", model: "CRM-A10Q / CRF-A10GQK", image: "" },
+{ category: "Furniture", name: "쿠쿠 레스티노 매트리스K+프레임", detail: "60개월방문", model: "CRM-A10K / CRF-A10GQK", image: "" },
+{ category: "Furniture", name: "아츠아크 소파(트루아)", detail: "", model: "트루아", image: "" },
+{ category: "Furniture", name: "아츠아크 소파(플로라)", detail: "", model: "플로라 1인 일자형", image: "" },
+{ category: "Health", name: "바디프랜드 헬스케어로봇(팔콘)", detail: "", model: "BFR-7210", image: "" },
+{ category: "Furniture", name: "바디프랜드 라클라우드 이지모션베드(SS)", detail: "", model: "EZ모션(SS)", image: "" },
+{ category: "Health", name: "세라젬 마스터 안마의자", detail: "", model: "S4", image: "" },
+{ category: "Health", name: "세라젬 파우제 M6 S 안마의자", detail: "", model: "CGM EMCG-2401", image: "" },
+{ category: "Kitchen", name: "세라젬 밸런스 알칼리이온수생성기", detail: "", model: "CGM MWPI-2301", image: "" },
+{ category: "Living", name: "SK매직 얼음물 정수기+공기청정기", detail: "", model: "WPUIAC425SNS + ACL22C1ASKOB", image: "" },
+{ category: "Living", name: "SK매직 얼음물 정수기+비데", detail: "", model: "WPUIAC425SNS + BID-S17D", image: "" },
+{ category: "Living", name: "드리미 올인원 로봇+진공청소기", detail: "", model: "Matrix 10 Ultra/G10", image: "" },
+{ category: "Living", name: "드리미 아쿠아10 로봇+음식물처리기", detail: "", model: "Aqua10 Ultra/LIVO", image: "" }
+],
+"330x6": [
+{ category: "TV", name: 'LG 75" AI Easy TV', detail: "", model: "75QNED85AKS", image: "" },
+{ category: "Living", name: "LG 오브제 세탁기(25kg)+건조기(20kg)", detail: "", model: "FX25ENR / RD20ENE 등", image: "" },
+{ category: "Living", name: "LG 오브제 뷰II 2in1+공기청정기", detail: "18+6평/30평", model: "FQ18FU1EA2 / AS305DWWA", image: "" },
+{ category: "Living", name: "LG 오브제 스타일러+코드제로 청소기", detail: "", model: "SC5GMR80A / A730WA", image: "" },
+{ category: "Kitchen", name: "LG 오브제 STEM 노크온 냉장고", detail: "", model: "H875GBB44-B", image: "" },
+{ category: "TV", name: '삼성 85" QLED TV+무빙패키지', detail: "", model: "KQ85QF8DAFXKR+LS32DM503EK-ST", image: "" },
+{ category: "TV", name: '삼성 75" QLED TV+43" 더 세리프 TV', detail: "", model: "KQ75QD68AFXKR / KQ43LSD01AFXKR", image: "" },
+{ category: "Kitchen", name: "삼성 비스포크 AI 하이브리드 냉장고", detail: "", model: "RM80F91K1X 등", image: "" },
+{ category: "Living", name: "삼성 그랑데 세탁기(25kg)+건조기(20kg)", detail: "", model: "WF80F25BDW / DV80F20DDW", image: "" },
+{ category: "Living", name: "삼성 그랑데 원바디 세탁기+건조기", detail: "25kg+22kg", model: "WF25CB8790BB / DV22DB8770BB", image: "" },
+{ category: "Furniture", name: "소노시즌 매트리스Q+프레임+사계절매트", detail: "", model: "어드밴스 미디엄 소프트Q+...", image: "" },
+{ category: "Furniture", name: "소노시즌 매트리스K+모던 하운드 프레임", detail: "", model: "스탠다드 미디엄/펌 K+...", image: "" },
+{ category: "Furniture", name: "소노시즌 매트리스K+코지 허그 프레임", detail: "", model: "어드밴스 미디엄 K+...", image: "" },
+{ category: "Digital", name: '애플 맥북 프로 14"', detail: "", model: "MX2H3KH/A", image: "" },
+{ category: "Health", name: "바디프랜드 헬스케어로봇(팔콘S)", detail: "", model: "BFR-7211", image: "" },
+{ category: "Furniture", name: "바디프랜드 라클라우드 헬스모션베드(Q)", detail: "", model: "헬스모션(Q)", image: "" },
+{ category: "Furniture", name: "아츠아크 소파(에피카/제니오 등)", detail: "", model: "에피카(일자형) 외 다수", image: "" },
+{ category: "Furniture", name: "아츠아크 소파(코멜리)", detail: "", model: "코멜리(일자형)", image: "" },
+{ category: "Health", name: "세라젬 더 뉴 마스터(V4)", detail: "", model: "CGM MB-1901", image: "" },
+{ category: "Health", name: "세라젬 안마의자 파우제(M6)", detail: "", model: "CGM EMCG-2401", image: "" }
+]
+};
+
+const App = () => {
+const [activeCategory, setActiveCategory] = useState(null);
+const [showScrollTop, setShowScrollTop] = useState(false);
+
+useEffect(() => {
+const handleScroll = () => {
+if (window.scrollY > 300) {
+setShowScrollTop(true);
+} else {
+setShowScrollTop(false);
+}
+};
+
+window.addEventListener('scroll', handleScroll);
+return () => window.removeEventListener('scroll', handleScroll);
+}, []);
+
+// AWS 전송 로직
+const handleSubmit = (e) => {
+e.preventDefault();
+// 폼 로직 삭제됨 (상담기능 제거)
+};
+
+const scrollToSection = (id) => {
+setActiveCategory(id);
+const element = document.getElementById(id);
+if (element) {
+const headerOffset = 180;
+const elementPosition = element.getBoundingClientRect().top;
+const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+window.scrollTo({
+top: offsetPosition,
+behavior: "smooth"
+});
+}
+};
+
+const scrollToTop = () => {
+window.scrollTo({
+top: 0,
+behavior: "smooth"
+});
+};
+
+const getImageKeyword = (category) => {
+switch(category) {
+case "TV": return "television";
+case "Kitchen": return "refrigerator";
+case "Living": return "washing machine";
+case "Digital": return "laptop";
+case "Furniture": return "sofa";
+case "Health": return "massage chair";
+default: return "appliance";
+}
+};
+
+return (
+<div className="min-h-screen pb-20 relative">
+{/* Header */}
+<header className="sticky top-0 z-50 bg-white shadow-sm border-b border-gray-100">
+<div className="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center h-16">
+{/* 3. 로고 + 타이틀 수정 */}
+<div className="flex items-center gap-2 cursor-pointer w-full justify-center md:justify-start" onClick={() => window.scrollTo({top:0, behavior:'smooth'})}>
+{/* 로고 이미지 */}
+<img
+src="./logo.png"
+alt="SONO Logo"
+className="h-10 w-auto object-contain mr-1"
+onError={(e) => {
+e.target.onerror = null;
+e.target.src='https://placehold.co/100x40/1F355D/ffffff?text=SONO+LOGO';
+}}
+/>
+<h1 className="text-xl md:text-xl font-black text-sono tracking-tighter mt-1 whitespace-nowrap">
+소노아임레디 스마트케어 330
+</h1>
+</div>
+</div>
+
+{/* 1. Category Navigation (입체적 디자인) */}
+<div className="bg-gray-50 border-b border-gray-200">
+<div className="max-w-7xl mx-auto px-2 py-3 grid grid-cols-4 gap-2 md:flex md:gap-3 md:justify-center">
+{Object.keys(productData).map((key) => (
+<button
+key={key}
+onClick={() => scrollToSection(key)}
+className={`py-2 px-1 rounded-lg text-[11px] md:text-sm font-bold transition-all shadow-md transform active:scale-95 active:shadow-sm border-b-4
+${activeCategory === key
+? 'bg-sono text-white border-blue-900 translate-y-1 border-b-0 mb-[4px]'
+: 'bg-white text-gray-600 border-gray-300 hover:bg-gray-100'}`}
+>
+스마트케어 {key}
+</button>
+))}
+</div>
+</div>
+</header>
+
+{/* Hero */}
+<section className="relative py-12 md:py-16 px-4 text-center bg-gray-50 overflow-hidden">
+<div className="max-w-4xl mx-auto relative z-10">
+
+<h2 className="text-2xl md:text-4xl font-black text-gray-900 mb-6 leading-snug break-keep">
+소노아임레디의 새로운 결합상조 상품<br/>
+<span className="text-sono">스마트케어330</span>
+</h2>
+
+{/* 가격 테이블 */}
+<div className="bg-white rounded-xl shadow-lg overflow-hidden max-w-4xl mx-auto border border-gray-100 mb-8 relative">
+<div className="bg-sono text-white py-3 text-base font-bold">
+스마트케어 330
+</div>
+<div className="overflow-x-auto scroll-hint">
+<table className="price-table">
+<thead>
+<tr>
+<th className="py-3 px-3">구분</th>
+<th className="py-3 px-3">스마트케어330x2<br/><span className="font-light text-[11px]">(2구좌)</span></th>
+<th className="py-3 px-3">스마트케어330x3<br/><span className="font-light text-[11px]">(3구좌)</span></th>
+<th className="py-3 px-3">스마트케어330x4<br/><span className="font-light text-[11px]">(4구좌)</span></th>
+<th className="py-3 px-3">스마트케어330x6<br/><span className="font-light text-[11px]">(6구좌)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td className="py-2 px-3 header-cell text-center">상품가</td>
+<td className="py-2 px-3 text-center">6,600,000원</td>
+<td className="py-2 px-3 text-center">9,900,000원</td>
+<td className="py-2 px-3 text-center">13,200,000원</td>
+<td className="py-2 px-3 text-center">19,800,000원</td>
+</tr>
+<tr>
+<td className="py-2 px-3 header-cell text-center">납입회차</td>
+<td colSpan="4" className="py-2 px-3 text-center">200회 (납입 후 100% 환급)</td>
+</tr>
+{/* 월 납입금 (1~60회) Block */}
+<tr>
+<td rowSpan="3" className="py-2 px-3 header-cell text-center align-middle border-b-2 border-gray-300">
+월 납입금<br/><span className="text-[11px] font-normal">(1~60회)</span>
+</td>
+<td className="py-1 px-3 text-center text-xs text-gray-500">상조 500원</td>
+<td className="py-1 px-3 text-center text-xs text-gray-500">상조 750원</td>
+<td className="py-1 px-3 text-center text-xs text-gray-500">상조 1,000원</td>
+<td className="py-1 px-3 text-center text-xs text-gray-500">상조 1,500원</td>
+</tr>
+<tr>
+<td className="py-1 px-3 text-center text-xs text-gray-500 border-none">가전(렌탈) 32,500원</td>
+<td className="py-1 px-3 text-center text-xs text-gray-500 border-none">가전(렌탈) 48,750원</td>
+<td className="py-1 px-3 text-center text-xs text-gray-500 border-none">가전(렌탈) 65,000원</td>
+<td className="py-1 px-3 text-center text-xs text-gray-500 border-none">가전(렌탈) 97,500원</td>
+</tr>
+<tr className="sum-row border-b-2 border-gray-300">
+<td className="py-3 px-3 text-center text-sono">합계 33,000원</td>
+<td className="py-3 px-3 text-center text-sono">합계 49,500원</td>
+<td className="py-3 px-3 text-center text-sono">합계 66,000원</td>
+<td className="py-3 px-3 text-center text-sono">합계 99,000원</td>
+</tr>
+{/* 월 납입금 (61~200회) Block */}
+<tr>
+<td className="py-2 px-3 header-cell text-center align-middle">
+월 납입금<br/><span className="text-[11px] font-normal">(61~200회)</span>
+</td>
+<td className="py-3 px-3 text-center text-gray-700">33,000원</td>
+<td className="py-3 px-3 text-center text-gray-700">49,500원</td>
+<td className="py-3 px-3 text-center text-gray-700">66,000원</td>
+<td className="py-3 px-3 text-center text-gray-700">99,000원</td>
+</tr>
+<tr className="refund-row">
+<td className="py-4 px-3 header-cell text-center bg-blue-100 text-blue-900 border-none">만기 환급금</td>
+<td className="py-4 px-3 text-center font-bold text-blue-600 text-sm md:text-base border-none">6,600,000원</td>
+<td className="py-4 px-3 text-center font-bold text-blue-600 text-sm md:text-base border-none">9,900,000원</td>
+<td className="py-4 px-3 text-center font-bold text-blue-600 text-sm md:text-base border-none">13,200,000원</td>
+<td className="py-4 px-3 text-center font-bold text-blue-600 text-sm md:text-base border-none">19,800,000원</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+
+{/* 고지사항 (문구 및 한 줄 표시 수정 - 세로 스태킹) */}
+<div className="max-w-4xl mx-auto text-left px-2 mb-8 space-y-1">
+<p className="text-[11px] md:text-xs text-gray-500 font-medium tracking-tight break-keep">
+*중도 해약 시, 렌탈 및 서비스 대금에 대한 위약금이 발생합니다.
+</p>
+<p className="text-[11px] md:text-xs text-gray-500 font-medium tracking-tight break-keep">
+*본 상품은 렌탈 계약과 상조 서비스에 대한 계약을 별도로 체결하는 결합상품입니다.
+</p>
+</div>
+
+{/* 혜택 섹션 */}
+<div className="mt-8 mb-4">
+<h3 className="text-xl md:text-2xl font-bold text-gray-800 mb-6">
+상조 가입 하나로<br/>
+<span className="text-sono">우리 가족에게 풍성한 혜택을!</span>
+</h3>
+<div className="grid grid-cols-2 gap-3 max-w-lg mx-auto">
+{/* Card 1 */}
+<div className="bg-white p-4 rounded-2xl shadow-md border border-gray-100 flex flex-col items-center justify-center h-32 hover:-translate-y-1 transition-transform">
+<div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mb-2 text-blue-600">
+<i className="fas fa-tv text-lg"></i>
+</div>
+<span className="font-bold text-gray-800 text-sm md:text-base">가전제품<br/>전액 지원</span>
+</div>
+{/* Card 2 */}
+<div className="bg-white p-4 rounded-2xl shadow-md border border-gray-100 flex flex-col items-center justify-center h-32 hover:-translate-y-1 transition-transform">
+{/* 2. 국화꽃 아이콘 변경 */}
+<div className="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center mb-2 text-indigo-600">
+<i className="fas fa-spa text-lg"></i>
+</div>
+<span className="font-bold text-gray-800 text-sm md:text-base">든든한<br/>상조 준비</span>
+</div>
+{/* Card 3 */}
+<div className="bg-white p-4 rounded-2xl shadow-md border border-gray-100 flex flex-col items-center justify-center h-32 hover:-translate-y-1 transition-transform">
+<div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center mb-2 text-purple-600">
+<i className="fas fa-crown text-lg"></i>
+</div>
+<span className="font-bold text-gray-800 text-sm md:text-base">소노스테이션<br/>멤버십</span>
+</div>
+{/* Card 4 */}
+<div className="bg-white p-4 rounded-2xl shadow-md border border-gray-100 flex flex-col items-center justify-center h-32 hover:-translate-y-1 transition-transform">
+<div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mb-2 text-green-600">
+<i className="fas fa-sync-alt text-lg"></i>
+</div>
+<span className="font-bold text-gray-800 text-sm md:text-base">다양한<br/>전환 서비스*</span>
+</div>
+</div>
+<p className="text-xs text-gray-400 mt-4 font-light">
+*상조 대신 여행, 크루즈, 골프, 어학연수 등으로 전환하여 사용 가능
+</p>
+</div>
+</div>
+</section>
+
+{/* Product Lists */}
+{Object.entries(productData).map(([key, items]) => (
+<section key={key} id={key} className="py-12 border-t border-gray-100 first:border-0 scroll-mt-32">
+<div className="max-w-7xl mx-auto px-4">
+<div className="mb-6 md:mb-8 sticky top-[138px] z-40 bg-white/95 backdrop-blur py-2 -mx-4 px-4 border-b border-gray-100 md:static md:bg-transparent md:border-none md:p-0">
+<h3 className="text-xl md:text-3xl font-black text-sono">
+스마트케어{key} <span className="text-base md:text-xl font-medium text-gray-500">({key.split('x')[1]}구좌 상품)</span>
+</h3>
+</div>
+
+<div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-6">
+{items.map((item, idx) => (
+<div key={idx} className="bg-white rounded-xl border border-gray-100 p-3 md:p-5 product-card group relative">
+{/* 이미지 영역 */}
+<div className="aspect-video bg-gray-100 rounded-lg mb-3 md:mb-4 overflow-hidden relative">
+<img
+src={item.image || `https://source.unsplash.com/600x400/?${getImageKeyword(item.category)}`}
+alt={item.name}
+className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+loading="lazy"
+/>
+<div className="absolute top-2 left-2 bg-white/90 backdrop-blur px-2 py-1 text-[10px] font-bold text-gray-600 rounded shadow-sm">
+{item.category}
+</div>
+</div>
+
+<div className="space-y-1">
+<h4 className="text-sm md:text-lg font-bold text-sono leading-tight break-keep">
+{item.name}
+</h4>
+<div className="pt-3 mt-2 border-t border-gray-50 flex items-center">
+<p className="text-[10px] md:text-xs text-gray-400 font-light w-full">
+{item.model}
+</p>
+</div>
+</div>
+</div>
+))}
+</div>
+</div>
+</section>
+))}
+
+{/* Footer */}
+<footer className="bg-gray-50 py-10 text-center border-t border-gray-200">
+<div className="max-w-5xl mx-auto px-4">
+<p className="text-gray-400 text-[10px] md:text-xs leading-relaxed">
+에프앤유플러스(주) ㅣ 대표이사 : 김승현<br/>
+ㅣ 서울특별시 영등포구 영등포로 256, 11층 ㅣ 사업자등록번호 449-88-03326<br/>
+<br/>
+* 본 페이지는 마케팅 목적으로 제작된 랜딩페이지입니다.<br/>
+* 제품 이미지는 연출된 이미지이며 실제와 다를 수 있습니다.
+</p>
+<p className="text-gray-300 text-[10px] mt-4">Copyright © F&U Plus. All rights reserved.</p>
+</div>
+</footer>
+
+{/* Scroll to Top Button */}
+<button
+onClick={scrollToTop}
+className={`fixed bottom-6 right-6 w-12 h-12 bg-white border border-gray-200 text-sono rounded-full shadow-lg flex items-center justify-center transition-all duration-300 z-50 ${showScrollTop ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10 pointer-events-none'}`}
+aria-label="맨 위로"
+>
+<i className="fas fa-arrow-up"></i>
+</button>
+</div>
+);
+};
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+
+<script>
+    
+const appHeight = () => {
+const doc = document.documentElement
+doc.style.setProperty('--app-height', `${window.innerHeight}px`)
+}
+
+window.addEventListener('resize', appHeight)
+appHeight();
+
+const openBtn = document.querySelector('.btn-detail');
+const closeBtn = document.querySelector('.btn-close');
+const overlay = document.getElementById('popup-overlay');
+
+// 자세히 팝업 열기
+openBtn.addEventListener('click', (e) => {
+  e.preventDefault(); // 링크 이동 방지
+  overlay.style.display = 'flex';
+});
+
+// 자세히 팝업 닫기
+closeBtn.addEventListener('click', () => {
+  overlay.style.display = 'none';
+});
+
+// 배경 클릭 시에도 닫고 싶다면 추가
+overlay.addEventListener('click', (e) => {
+  if (e.target === overlay) {
+    overlay.style.display = 'none';
+  }
+});
+</script>
+
+<!-- 전화상담 팝업 -->
+<!-- <script>
+    
+const overlay1 = document.getElementById('popup-overlay1');
+const callButtons = document.querySelectorAll('.btn-call');
+const closeButton1 = document.getElementById('btn-close-popup1');
+
+// 모든 btn-call 버튼에 클릭 이벤트 할당
+callButtons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    overlay1.style.display = 'flex';
+  });
+});
+
+// 취소 버튼 클릭 시 닫기
+closeButton1.addEventListener('click', () => {
+  overlay1.style.display = 'none';
+});
+
+// 배경 클릭 시 닫기 (사용자 편의성)
+overlay1.addEventListener('click', (e) => {
+  if (e.target === overlay1) {
+    overlay1.style.display = 'none';
+  }
+});
+</script> -->
+
+<script>
+const name_popup = document.getElementById('name_popup');
+const phone_popup = document.getElementById('phone_popup');
+const phone_reg_popup = document.getElementById('phone_reg_popup');
+const agree_popup = document.getElementById('agree_popup');
+const submit_popup = document.getElementById('submit_popup');
+const error_popup = document.getElementById('error_popup');
+
+name_popup.addEventListener('click', (e) => {
+	if (e.target === name_popup) {
+		name_popup.style.display = 'none';
+	}
+});
+
+phone_popup.addEventListener('click', (e) => {
+	if (e.target === phone_popup) {
+		phone_popup.style.display = 'none';
+	}
+});
+
+phone_reg_popup.addEventListener('click', (e) => {
+	if (e.target === phone_reg_popup) {
+		phone_reg_popup.style.display = 'none';
+	}
+});
+
+agree_popup.addEventListener('click', (e) => {
+	if (e.target === agree_popup) {
+		agree_popup.style.display = 'none';
+	}
+});
+
+submit_popup.addEventListener('click', (e) => {
+	if (e.target === submit_popup) {
+		submit_popup.style.display = 'none';
+	}
+});
+
+error_popup.addEventListener('click', (e) => {
+	if (e.target === error_popup) {
+		error_popup.style.display = 'none';
+	}
+});
+</script>
+</body>
+</html>
