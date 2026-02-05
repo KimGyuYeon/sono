@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="format-detection" content="telephone=no, address=no, email=no">
+    <title>소노아임레디</title>
+    <link rel="stylesheet" href="css/main.css" type="text/css">
+    <script src="js/jquery-3.6.0.min.js"></script>
+	<script type="text/javascript">
+		$(function(){
+			$('#submitBtn').click(function() {
+				var name = $('#name').val().trim();
+				var phone = $('#phone').val().replace(/-/g, '');
+				var agree = $('#remember-check').is(':checked');
+				// 유효성 검사
+				if (!name) {
+					const name_popup_jquery = document.getElementById('name_popup');
+					name_popup_jquery.style.display = 'flex';
+
+					return;
+				}
+			   
+				if (!phone) {
+					const phone_popup_jquery = document.getElementById('phone_popup');
+					phone_popup_jquery.style.display = 'flex';
+					return;
+				}
+			   
+				if (!/^01[0-9]{8,9}$/.test(phone)) {
+					const phone_reg_popup_jquery = document.getElementById('phone_reg_popup');
+					phone_reg_popup_jquery.style.display = 'flex';
+					return;
+				}
+			   
+				if (!agree) {
+					const agree_popup_jquery = document.getElementById('agree_popup');
+					agree_popup_jquery.style.display = 'flex';
+					return;
+				}
+			   
+				$.ajax({
+					url: 'https://api.sono-smartcare330.com/api/customers',
+					type: 'POST',
+					
+					contentType: 'application/json',
+					data: JSON.stringify({
+						name: name,
+						phone: phone,
+						agree: true
+					}),
+					success: function(response) {
+						console.log(response);
+						
+						if(response.success){
+							const submit_popup_jquery = document.getElementById('submit_popup');
+							submit_popup_jquery.style.display = 'flex';
+						}
+						else{
+							const error_popup_jquery = document.getElementById('error_popup');
+							error_popup_jquery.style.display = 'flex';
+						}
+						// 폼 초기화
+						$('#name').val('');
+						$('#phone').val('');
+						$('#remember-check').prop('checked', false);
+					},
+					error: function(xhr, status, error) {
+						console.error("error : " , status, error);
+						const error_popup_jquery = document.getElementById('error_popup');
+						error_popup_jquery.style.display = 'flex';
+						
+						// 폼 초기화
+						$('#name').val('');
+						$('#phone').val('');
+						$('#remember-check').prop('checked', false);
+					}
+				});
+			});
+
+			$('#name_popup_close').click(function() {
+				$('#name_popup').hide();
+			});
+
+			$('#phone_popup_close').click(function() {
+				$('#phone_popup').hide();
+			});
+
+			$('#phone_reg_popup_close').click(function() {
+				$('#phone_reg_popup').hide();
+			});
+
+			$('#agree_popup_close').click(function() {
+				$('#agree_popup').hide();
+			});
+
+			$('#submit_popup_close').click(function() {
+				$('#submit_popup').hide();
+			});
+
+			$('#error_popup_close').click(function() {
+				$('#error_popup').hide();
+			});
+		});
+	</script>
+</head>
+<body>
+
+<!-- 플로팅 배너 -->
+<div class="floating">
+    <div class="wrap">
+        <div class="callC">
+            <div class="callbox">
+                <button class="btn-call" onclick="location.href='tel:16601335'"><img src="./img/call.png" alt="전화상담"></button>
+            </div>
+        </div>
+        <div class="MemberCwrap">
+            <div class="login-wrapper">
+                <form method="post" action="서버의url" id="login-form">
+                    <div class="inputwrap">
+                        <div class="squre">
+                            <input type="text" name="Name" id="name" maxlength="5" placeholder="이름">
+                            <input type="tel" name="number" id="phone" maxlength="11" placeholder="연락처(숫자만입력)">
+                        </div>
+                        <div class="www">
+                            <label for="remember-check">
+                                <input type="checkbox" id="remember-check">개인정보수집동의
+                            </label>
+                             <button type="button" id="open-modal" class="btn-detail">자세히</button>                                    
+                       </div>
+                   </div>
+                </form>     
+            </div>    
+        </div>
+        <!-- login-wrapper form submit button -->
+        <div class="applybtn">
+            <div class="applybtnbox">
+                <button type="submit" id="submitBtn"><img src="./img/member.png" alt="가입상담신청"></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 자세히 팝업 -->
+<div id="popup-overlay" class="overlay">
+  <div class="popup-content">
+    <button class="btn-close">&times;</button>
+    <table class="info-table">
+      <thead>
+        <tr>
+          <th>항목</th>
+          <th>내용</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>수집 목적</td>
+          <td>고객상담 업무 및 상품 가입, 모집, 관리</td>
+        </tr>
+        <tr>
+          <td>수집 항목</td>
+          <td>성명, 연락처</td>
+        </tr>
+        <tr>
+          <td>보유/이용기간</td>
+          <td>동의일로부터 3년(기간 만료 또는 정보주체의 삭제 요청 시 지체없이 파기)</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="notice">※ 개인정보 수집·이용에 동의하지 않을 수 있으나, 미동의 시 상품 상담이 불가능합니다.</p>
+  </div>
+</div>
+<!-- 전화상담 팝업 -->
+<div id="popup-overlay1" class="overlay1">
+  <div class="popup-content1">
+    <button type="button" class="btn-phone-link" onclick="location.href='tel:1588-0000'">
+      1660-1335에 통화 연결
+    </button>
+    <button type="button" id="btn-close-popup1" class="btn-cancel-link">
+      취소
+    </button>
+  </div>
+</div>
+
+<!-- 이름 입력 -->
+<div class="info-popup" id="name_popup">
+  <div class="popup-content2">
+    <span class="popup-text2">이름을 입력해 주세요.</span>
+    <div class="close-btn2" id="name_popup_close">닫기</div>
+  </div>
+</div> 
+<!-- 연락처 입력 -->
+<div class="info-popup" id="phone_popup">
+  <div class="popup-content2">
+    <span class="popup-text2">연락처를 입력해 주세요.</span>
+    <div class="close-btn2" id="phone_popup_close">닫기</div>
+  </div>
+</div>
+<!-- 연락처 형식검증 -->
+<div class="info-popup" id="phone_reg_popup">
+  <div class="popup-content2">
+    <span class="popup-text2">올바른 연락처 형식이 아닙니다. (10-11자리)</span>
+    <div class="close-btn2" id="phone_reg_popup_close">닫기</div>
+  </div>
+</div> 
+<!-- 개인정보 수집동의 -->
+<div class="info-popup" id="agree_popup">
+  <div class="popup-content2">
+    <span class="popup-text2">개인정보수집동의를 해주세요.</span>
+    <div class="close-btn2" id="agree_popup_close">닫기</div>
+  </div>
+</div> 
+<!-- 상담신청이 완료 되었습니다 -->
+<div class="info-popup" id="submit_popup">
+  <div class="popup-content2">
+    <span class="popup-text2">상담신청이 완료 되었습니다.</span>
+    <div class="close-btn2" id="submit_popup_close">닫기</div>
+  </div>
+</div>
+<!-- 상담 신청시 에러난 경우 -->
+<div class="info-popup" id="error_popup">
+  <div class="popup-content2">
+    <span class="popup-text2">등록에 실패했습니다. 잠시 후 다시 시도해주세요.</span>
+    <div class="close-btn2" id="error_popup_close">닫기</div>
+  </div>
+</div>
+
+<section>
+    <img src="./img/top.jpg" alt="">
+</section>
+
+<section class="Benefit">
+    <h1>결합상조 상품을 <span>가입하면?</span></h1>
+    <div class="BenefitEX">
+        <div class="EX">
+            <div class="H1B">LG, 삼성 등<br/>가전제품</div>
+            <div class="line"></div>
+            <p>최신 고가의 <br/><span class="bold">가전제품 설치</span></p>
+            <p style="color: #f9f9f9;">.</p>
+        </div>
+        <div class="EX">
+            <div class="H1B">업계 최고<br/>전환서비스</div>
+            <div class="line"></div>
+            <p>골프, 어학연수,<br/>여행, 웨딩, 크루즈로 <br/><span class="bold">전환하여 사용</span></p>
+        </div>
+        <div class="EX">
+            <div class="H1B">소노그룹만의<br/>특별 멤버십</div>
+            <div class="line"></div>
+            <p><span class="bold">가입 즉시<br/></span> 소노호텔앤리조트 <br/><span class="bold">멤버십 할인!</span></p>
+        </div>
+    </div>
+</section>
+
+<!-- 260129수정 -->
+<section class="cell">
+    <div class="cellwrap">
+        <h1>스마트케어 330</h1>
+        <p>만기 납입 후 익월 해약 시 <span class="bold">100% 전액 환급</span></p>
+        <table class="price-table">
+            <caption class="right">(단위:원)</caption>
+            <thead>
+                <tr>
+                <th colspan="3" style="width: 30%;">상품명</th>
+                <th>스마트케어<br><span class="Gmarket">330x2</span></th>
+                <th>스마트케어<br><span class="Gmarket">330x3</span></th>
+                <th>스마트케어<br><span class="Gmarket">330x4</span></th>
+                <th>스마트케어<br><span class="Gmarket">330x6</span></th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr>
+                <th colspan="3">상품가</td>
+                <td>6,600,000</td>
+                <td>9,900,000</td>
+                <td>13,200,000</td>
+                <td>19,800,000</td>
+                </tr>
+
+                <tr>
+                <th colspan="3">납입회차</th>
+                <td colspan="4">200회 (납입 후 100% 환급)</td>
+                </tr>
+
+                <tr>
+                <th rowspan="4">월납<br/>입금</th>
+                <th rowspan="3">1~<br/>60회</th>
+                <th>상조</th>
+                <td>500</td>
+                <td>750</td>
+                <td>1,000</td>
+                <td>1,500</td>
+                </tr>
+
+                <tr>
+                <th>가전<div class="lental">(렌탈)</div></th>
+                <td>32,500</td>
+                <td>48,750</td>
+                <td>65,000</td>
+                <td>97,500</td>
+                </tr>
+
+                <tr class="highlight">
+                <th>합계</th>
+                <td>33,000</td>
+                <td>49,500</td>
+                <td>66,000</td>
+                <td>99,000</td>
+                </tr>
+
+                <tr class="highlight">
+                <th colspan="2">61~200회</th>
+                <td>33,000</td>
+                <td>49,500</td>
+                <td>66,000</td>
+                <td>99,000</td>
+                </tr>
+
+                <tr class="total ">
+                <th colspan="3">만기 납입 후 환급금<br><span>(만기납입 후 익월 해약 시)</span></th>
+                <td>6,600,000</td>
+                <td>9,900,000</td>
+                <td>13,200,000</td>
+                <td>19,800,000</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="info">
+        <p>* 본 상품은 렌탈 계약과 상조 서비스에 대한 계약을 별도로 체결하는 결합상품 입니다.</p>
+        <p>* 중도 해약 시, 렌탈 및 서비스 대금에 대한 위약금 발생</p>
+    </div>
+    <div class="cellbox">
+        <p>KB / 하나 / 롯데 제휴카드 활용 시<br/>
+        <span class="bold1">월 납입금 </span><span class="bold2">할인 가능!</span></p>
+    </div>
+
+</section>
+
+<section class="Type">
+    <!-- 스마트케어330x2 지원 가전 -->
+    <div class="Typewrap">
+        <div class="TypeT TypeT1"><span class="bold">스마트케어 330x2 </span>&nbsp;지원 가전</div>
+        <div class="smartcare-wrap">
+            <div class="smartcare-card">
+                <!-- 본문 -->
+                <div class="smartcare-body">
+                <div class="smartcare-flex">
+                    <!-- 1 -->
+                    <article class="item">
+                    <div class="meta">
+                        <span class="badge badge-red">LG전자</span>
+                        <p class="name">55인치 UHD TV</p>
+                    </div>
+                    <div class="thumb">
+                        <img src="./img/tv55.png" alt="55인치 UHD TV" />
+                    </div>
+                    </article>
+
+                    <!-- 2 -->
+                    <article class="item1">
+                    <div class="meta">
+                        <span class="badge badge-blue">삼성전자</span>
+                        <p class="name">비스포크<br />에어드레서</p>
+                    </div>
+                    <div class="thumb">
+                        <img src="./img/AirDresser.png" alt="비스포크 에어드레서" />
+                    </div>
+                    </article>
+                </div>
+                <div class="smartcare-flex">
+                    <!-- 3 -->
+                    <article class="item1">
+                    <div class="meta">
+                        <span class="badge badge-blue">삼성전자</span>
+                        <p class="name">양문형<br/>냉장고</p>
+                    </div>
+                    <div class="thumb">
+                        <img src="./img/fridge.png" alt="55인치 UHD TV" />
+                    </div>
+                    </article>
+
+                    <!-- 4 -->
+                    <article class="item1">
+                    <div class="meta">
+                        <span class="badge badge-blue">삼성전자</span>
+                        <p class="name">그랑데<br />세탁기<br/>(21kg)</p>
+                    </div>
+                    <div class="thumb">
+                        <img src="./img/washer.png" alt="그랑데 세탁기 21kg" />
+                    </div>
+                    </article>
+                </div>
+                <!-- 하단 버튼 -->
+                <a class="smartcare-btn" href="./260121 Plus_bridge_ver1.html#terms-section">
+                    20가지 이상 <sapn class="bold">&nbsp;더 많은 가전 보러가기&nbsp;&nbsp;></span>
+                </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 스마트케어330x3 지원 가전 -->
+    <div class="Typewrap ">
+        <div class="TypeT TypeT2"><span class="bold">스마트케어 330x3 </span>&nbsp;지원 가전</div>
+        <div class="smartcare-wrap">
+            <div class="smartcare-card">
+                <!-- 본문 -->
+                <div class="smartcare-body">
+                <div class="smartcare-flex">
+                    <!-- 1 -->
+                    <article class="item">
+                    <div class="meta">
+                        <span class="badge badge-red">LG전자</span>
+                        <p class="name">75인치 UHD TV</p>
+                    </div>
+                    <div class="thumb">
+                        <img src="./img/tv75.png" alt="75인치 UHD TV" />
+                    </div>
+                    </article>
+
+                    <!-- 2 -->
+                    <article class="item">
+                    <div class="meta">
+                        <span class="badge badge-red">LG전자</span>
+                        <p class="name">15인치 그램<br />AI 노트북</p>
+                    </div>
+                    <div class="thumb">
+                        <img src="./img/gram.png" alt="15인치 그램 AI 노트북" />
+                    </div>
+                    </article>
+                </div>
+                <div class="smartcare-flex">
+                    <!-- 3 -->
+                    <article class="item1">
+                    <div class="meta">
+                        <span class="badge badge-blue">삼성전자</span>
+                        <p class="name">그랑데<br/>세탁기<br/>(25kg)</p>
+                    </div>
+                    <div class="thumb">
+                        <img src="./img/washer25.png" alt="그랑데 세탁기 25kg" />
+                    </div>
+                    </article>
+
+                    <!-- 4 -->
+                    <article class="item1">
+                    <div class="meta">
+                        <span class="badge badge-grey">바디프렌드</span>
+                        <p class="name">마사지소파<br />(파밀레S)</p>
+                    </div>
+                    <div class="thumb">
+                        <img src="./img/massagesofa.png" alt="마사지소파 파밀레S " />
+                    </div>
+                    </article>
+                </div>
+                <!-- 하단 버튼 -->
+                <a class="smartcare-btn care-btn2" href="./260121 Plus_bridge_ver1.html#terms-section">
+                    20가지 이상 <sapn class="bold">&nbsp;더 많은 가전 보러가기&nbsp;&nbsp;></span>
+                </a>
+                </div>
+            </div>
+        </div>
+    </div>    
+
+    <!-- 스마트케어330x4 지원 가전 -->
+    <div class="Typewrap ">
+        <div class="TypeT TypeT3"><span class="bold">스마트케어 330x4 </span>&nbsp;지원 가전</div>
+        <div class="smartcare-wrap">
+            <div class="smartcare-card">
+                <!-- 본문 -->
+                <div class="smartcare-body">
+                <div class="smartcare-flex">
+                    <!-- 1 -->
+                    <article class="item">
+                    <div class="meta">
+                        <span class="badge badge-red">LG전자</span>
+                        <p class="name">86인치 UHD TV</p>
+                    </div>
+                    <div class="thumb">
+                        <!-- img size 242*409 -->
+                        <img src="./img/tv85.png" alt="86인치 UHD TV" />
+                    </div>
+                    </article>
+
+                    <!-- 2 -->
+                    <article class="item1">
+                    <div class="meta">
+                        <span class="badge badge-red">LG전자</span>
+                        <p class="name">오브제<br />김치냉장고<br />505L</p>
+                    </div>
+                    <div class="thumb">
+                        <img src="./img/kimchifridge.png" alt="오브제김치냉장고" />
+                    </div>
+                    </article>
+                </div>
+                <div class="smartcare-flex">
+                    <!-- 3 -->
+                    <article class="item1">
+                    <div class="meta">
+                        <span class="badge badge-blue">삼성전자</span>
+                        <p class="name">비스포크<br/>무풍 에어컨</p>
+                    </div>
+                    <div class="thumb">
+                        <img src="./img/aircon.png" alt="비스포크 무풍 에어컨" />
+                    </div>
+                    </article>
+
+                    <!-- 4 -->
+                    <article class="item">
+                    <div class="meta">
+                        <span class="badge badge-orange">세라젬</span>
+                        <p class="name">마스터 안마의자</p>
+                    </div>
+                    <div class="thumb">
+                        <img src="./img/massagechair.png" alt="마스터 안마의자" />
+                    </div>
+                    </article>
+                </div>
+                <!-- 하단 버튼 -->
+                <a class="smartcare-btn care-btn3" href="./260121 Plus_bridge_ver1.html#terms-section">
+                    20가지 이상 <sapn class="bold">&nbsp;더 많은 가전 보러가기&nbsp;&nbsp;></span>
+                </a>
+                </div>
+            </div>
+        </div>
+    </div>   
+
+    <!-- 스마트케어330x6 지원 가전 -->
+    <div class="Typewrap ">
+        <div class="TypeT TypeT4 "><span class="bold">스마트케어 330x6 </span>&nbsp;지원 가전</div>
+        <div class="smartcare-wrap">
+            <div class="smartcare-card">
+                <!-- 본문 -->
+                <div class="smartcare-body">
+                <div class="smartcare-flex">
+                    <!-- 1 -->
+                    <article class="item">
+                    <div class="meta">
+                        <span class="badge badge-red">LG전자</span>
+                        <p class="name">오브제 세탁기(25kg)<br>+ 건조기(20kg)</p>
+                    </div>
+                    <div class="thumb">
+                        <img src="./img/obje2520.png" alt="오브제세탁기 25kg + 건조기 20kg" />
+                    </div>
+                    </article>
+
+                    <!-- 2 -->
+                    <article class="item">
+                    <div class="meta">
+                        <span class="badge badge-blue">삼성전자</span>
+                        <p class="name">85인치 QLED TV<br />+ 무빙패키지</p>
+                    </div>
+                    <div class="thumb">
+                        <img src="./img/85QLEDTV.png" alt="85인치 QLED TV + 무빙패키지" />
+                    </div>
+                    </article>
+                </div>
+                <div class="smartcare-flex">
+                    <!-- 3 -->
+                    <article class="item">
+                    <div class="meta">
+                        <span class="badge badge-black">애플</span>
+                        <p class="name">맥북 프로 14</p>
+                    </div>
+                    <div class="thumb">
+                        <img src="./img/macbookpro.png" alt="맥북프로14" />
+                    </div>
+                    </article>
+
+                    <!-- 4 -->
+                    <article class="item">
+                    <div class="meta">
+                        <span class="badge badge-grey">바디프렌드</span>
+                        <p class="name">헬스모션베드(Q)</p>
+                    </div>
+                    <div class="thumb">
+                        <img src="./img/healthbed.png" alt="헬스모션베드(Q)" />
+                    </div>
+                    </article>
+                </div>
+                <!-- 하단 버튼 -->
+                <a class="smartcare-btn care-btn4" href="./260121 Plus_bridge_ver1.html#terms-section">
+                    20가지 이상 <sapn class="bold">&nbsp;더 많은 가전 보러가기&nbsp;&nbsp;></span>
+                </a>
+                </div>
+            </div>
+        </div>
+    </div>   
+</section>
+
+<section class="conversion">
+  <h2 class="title">
+    상조 대신 사용 가능한<br>
+    <strong>소노 하이브리드 전환 서비스</strong>
+  </h2>
+
+  <ul class="conversion-list">
+    <li class="conitem">
+      <div class="thumb">
+        <img src="./img/hybrid01.png" alt="여행">
+      </div>
+      <div class="content">
+        <div class="head">
+          <span class="step">전환 1</span>
+          <span class="category">여행 & 크루즈</span>
+        </div>
+        <p class="desc">
+          소노 아임레디 홈페이지 여행 상품
+          여행지, 일자, 인원에 따른 견적 제공
+        </p>
+      </div>
+    </li>
+
+    <li class="conitem">
+      <div class="thumb">
+        <img src="./img/hybrid02.png" alt="웨딩">
+      </div>
+      <div class="content">
+        <div class="head">
+          <span class="step">전환 2</span>
+          <span class="category">웨딩</span>
+        </div>
+        <p class="desc">
+          스튜디오 + 드레스 + 메이크업 패키지<br>
+          허니문 or 예복/한복
+        </p>
+      </div>
+    </li>
+
+    <li class="conitem">
+      <div class="thumb">
+        <img src="./img/hybrid03.png" alt="골프">
+      </div>
+      <div class="content">
+        <div class="head">
+          <span class="step">전환 3</span>
+          <span class="category">골프</span>
+        </div>
+        <p class="desc">
+          전국 및 해외 골프장에서 사용 가능한<br>
+          현금처럼 사용하는 선불카드 제공
+        </p>
+      </div>
+    </li>
+
+    <li class="conitem">
+      <div class="thumb">
+        <img src="./img/hybrid04.png" alt="어학연수">
+      </div>
+      <div class="content">
+        <div class="head">
+          <span class="step">전환 4</span>
+          <span class="category">어학 연수</span>
+        </div>
+        <p class="desc">
+          해외로 떠나는 영어캠프
+        </p>
+      </div>
+    </li>
+  </ul>
+
+  <p class="notice">
+    ※ 상품금액별 전환 서비스가 상이하므로
+    <a href="https://www.sonoimready.com/submain/sc/chgServMain" class="sonohomepage"><strong>소노아임레디 공식 홈페이지</strong></a>
+     내 전환 서비스 참고 바랍니다.
+  </p>
+</section>
+
+<section class="sonomembeship">
+  <h2 class="title">
+    상조 가입 후 바로 활용 가능한<br>
+    <strong>소노 멤버십 서비스</strong>
+  </h2>
+
+  <ul class="sonomembeship-list">
+    <li class="conitem">
+      <div class="thumb">
+        <img src="./img/membership01.png" alt="소노호텔앤리조트">
+      </div>
+      <div class="content">
+        <div class="head">
+          <span class="step">멤버십 1</span>
+          <span class="category">소노호텔앤리조트</span>
+        </div>
+        <p class="desc">
+            소노호텔앤리조트, 오션월드, 비발디 파크,<br>
+            레저 부대시설 혜택 제공
+        </p>
+      </div>
+    </li>
+
+    <li class="conitem">
+      <div class="thumb">
+        <img src="./img/membership02.png" alt="삼양라운드힐">
+      </div>
+      <div class="content">
+        <div class="head">
+          <span class="step">멤버십 2</span>
+          <span class="category">삼양라운드힐</span>
+        </div>
+        <p class="desc">
+          국내 최대 푸른 초원에서 즐기는 휴식<br>
+          삼양 라운드힐 우대혜택 제공
+        </p>
+      </div>
+    </li>
+
+    <li class="conitem">
+      <div class="thumb">
+        <img src="./img/membership03.png" alt="쥬비스 다이어트">
+      </div>
+      <div class="content">
+        <div class="head">
+          <span class="step">멤버십 3</span>
+          <span class="category">쥬비스 다이어트</span>
+        </div>
+        <p class="desc">
+          소노 아임레디 회원 전용 우대 혜택 제공
+        </p>
+      </div>
+    </li>
+
+    <li class="conitem">
+      <div class="thumb">
+        <img src="./img/membership04.png" alt="클래스101">
+      </div>
+      <div class="content">
+        <div class="head">
+          <span class="step">멤버십 4</span>
+          <span class="category">클래스 101</span>
+        </div>
+        <p class="desc">
+          연간 구독권 49% 우대 할인 제공
+        </p>
+      </div>
+    </li>
+  </ul>
+
+  <p class="notice">
+    ※ 상품금액별 전환 서비스가 상이하므로
+    <a href="https://www.sonoimready.com/submain/sc/chgServMain" class="sonohomepage">소노아임레디 공식 홈페이지</a>
+     내 전환 서비스 참고 바랍니다.
+  </p>
+</section>
+
+<section class="smartcareII">
+  <header class="sc-header">
+    <div class="logo"><img src="./img/logo01.png" alt=""></div>
+    <h1>스마트케어 중요정보 고시사항</h1>
+    <div class="Version">
+        <div>.</div>
+        <div>.</div>
+        <div><span>’26.1 Ver.</span></div>
+    </div>
+  </header>
+
+  <article class="sc-section">
+    <h2>▶ 상조해약환급금 환급기준 및 환급시기</h2>
+
+    <!-- 환급기준 -->
+    <div class="sc-box">
+      <h3>[환급기준] </h3>
+      <p>공정거래위원회 「선불식 할부계약의 해제에 따른 해약환급금 산정기준 고시」에 의거 환급기준을 적용합니다.</p>
+    </div>
+    <!-- 환급시기 -->
+    <div class="sc-box">
+      <h3>[환급시기] </h3>
+      <p>환급금액은 공정위 고시 상조서비스 표준 약관 제11조 제2항, 제5항에 의거 신청일로부터 3영업일 이내에 환급하여야 하며, 3영업일 이내에 해약환급금을 지급하지 못할 경우에는 동법 제10조 제1항에 따라 해약환급금에 지연이자를 가산하여 지급합니다.</p>
+    </div>
+    <!-- 월납입금 -->
+    <div class="sc-box">
+      <h3>[월 납입금]</h3>
+    <ul class="price-list">
+      <li>
+        스마트케어 330x2
+        <ul>
+            <li>ㆍ1~60회 : 33,000원(상조부금 500원 + 가전제품 할부원금 32,500원)</li>
+            <li>ㆍ61~200회 : 33,000원(상조부금)</li>
+        </ul>
+      </li>
+      <li>
+        스마트케어 330x4
+        <ul>
+            <li>ㆍ1~60회 : 66,000원(상조부금 1,000원 + 가전제품 할부원금 65,000원)</li>
+            <li>ㆍ61~200회 : 66,000원(상조부금)</li>
+        </ul>
+      </li>
+      <li>
+        스마트케어 330x6
+        <ul>
+            <li>ㆍ1~60회 : 99,000원(상조부금 1,500원 + 가전제품 할부원금 97,500원)</li>
+            <li>ㆍ61~200회 : 99,000원(상조부금)</li>
+        </ul>
+      </li>
+    </ul>      
+    </div>
+    <!-- 상조부금 불입금에 대한 관리 방법 -->
+    <div class="sc-box">
+      <h3>● 상조부금 불입금에 대한 관리 방법</h3>
+        <ul class="sc-list">
+            <li>
+                <ul>
+                    <li>- (주)소노스테이션은 [할부거래에 관한 법률] 제18조에 의거 선불식 할부거래업을 등록하였습니다.</li>
+                    <li>- 동법 제27조에 따라 소비자 피해보상을 위한 상조보증공제조합과의 공제 계약을 통하여 고객 불입금의 50%를 보전하고 있습니다.</li>            
+                </ul>
+            </li>
+        </ul>
+    </div>    
+    <!-- 상조 관련 자산, 총 고객 환급 의무액 현황 -->
+    <div class="sc-box" style="margin-top: 10px;">
+        <h3><span class="fwm">[상조 관련 자산, 총 고객 환급 의무액 현황]&nbsp;</span><span class="fwl">(2024년 12월 말 기준)</span></h3>
+        <table class="sc-table">
+        <thead>
+            <tr>
+            <th>상조 관련 자산</th>
+            <th>총 고객 환급 의무액</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+            <td>1,211,786,713,000원</td>
+            <td>1,068,990,831,000원</td>
+            </tr>
+        </tbody>
+        </table>
+        <p>※ 소노스테이션은 공인회계사 회계감사를 받았습니다. (회계법인 성지)</p>
+    </div>
+    <!-- 중요 정보 고지사항 -->
+    <div class="sc-box">
+      <h3>● 중요 정보 고지사항</h3>
+        <ul class="sc-list">
+            <li>
+                <ul>
+                    <li>- 상조 또는 상품 전환 없이 만기 납입 완료 후 익월 해약 시, 렌탈 금액을 포함한 납입금 100% 전액 환급됩니다.</li>
+                    <li>- 상조부금의 해약환급금은 정해진 산식에 따라 산정되며, 별도 신청 절차를 거쳐 최종 해약 처리 이후 3영업일 이내 환급됩니다.</li>            
+                </ul>
+            </li>
+        </ul>
+    </div>   
+    <!-- 고객 불입금에 대한 관리 방법 -->
+    <div class="sc-box">
+      <h3>● 고객 불입금에 대한 관리 방법</h3>
+        <ul class="sc-list">
+            <li>
+                <ul>
+                    <li> - 고객 불입금인 실상조 납입금의 50%는 상조보증공제조합에 소비자 피해보상을 위한 지급보증 계약을 체결하고 있습니다.<br>(계약기간 : 2025.01.01부터 2025.12.31 1년 단위로 자동 연장)</li>
+                    <li>- 소비자 피해 발생 시 보상 지급의무자 : 상조보증공제조합</li>            
+                </ul>
+            </li>
+        </ul>
+    </div>   
+    <!-- 상조 관련 자산, 총 고객 환급 의무액 현황 -->
+    <div class="sc-box" style="margin-top: 10px;">
+        <h3><span class="fwm">[표준 해약 환급률]</span></h3>
+        <table class="sc-table">
+        <thead>
+            <tr>
+            <th colspan="2">해약 시 환급금 지급 기준</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+            <th>중도 해약 시</th>
+            <th>공정거래위원회 표준 약관에 따라 환급</th>
+            </tr>
+            <tr>
+            <td>만기 납입 후 익월 해약 시</td>
+            <td>납입금 100% 전액 환급</td>
+            </tr>
+        </tbody>
+        </table>
+        <p>※ 본 상품은 상조 결합상품이며, 가전제품 할부 개월 이전 해약 시 잔여 할부금은 분할 또는 일시 상환하셔야 합니다.</p>
+    </div>    
+  </article>
+</section>
+
+<section class="company">
+  <div class="company-header">
+    <div class="phone-info">
+      <span class="label">대표번호</span>
+      <h2 class="phone-number">1660-1335</h2>
+    </div>
+    <div class="brand-logo">
+      <img src="./img/logo02.png" alt="소노아임레디 공식판매처 로고">
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="business-info">
+    <p>
+        사업자 정보<br>
+      에프앤유플러스(주) <span class="bar">|</span> 대표 : 김승현<br>
+      서울특별시 영등포구 영등포로 256 11층(영등포동3가, 우성타워비동)<br>
+      02-6334-2800 <span class="bar">|</span> fnuplus01@fnuplus.co.kr<br>
+      사업자등록번호: 449-88-03326
+    </p>
+  </div>
+
+  <hr class="divider">
+
+  <details class="accordion">
+    <summary>이용약관 <span class="arrow"></span></summary>
+    <div class="content">
+      
+    </div>
+  </details>
+
+  <hr class="divider">
+
+  <details class="accordion">
+    <summary>개인정보처리방침 <span class="arrow"></span></summary>
+    <div class="content">
+      
+    </div>
+  </details>
+
+  <hr class="divider">
+</section>
+
+</body>
+
+<script>
+    
+const appHeight = () => {
+const doc = document.documentElement
+doc.style.setProperty('--app-height', `${window.innerHeight}px`)
+}
+
+window.addEventListener('resize', appHeight)
+appHeight();
+
+const openBtn = document.querySelector('.btn-detail');
+const closeBtn = document.querySelector('.btn-close');
+const overlay = document.getElementById('popup-overlay');
+
+// 자세히 팝업 열기
+openBtn.addEventListener('click', (e) => {
+  e.preventDefault(); // 링크 이동 방지
+  overlay.style.display = 'flex';
+});
+
+// 자세히 팝업 닫기
+closeBtn.addEventListener('click', () => {
+  overlay.style.display = 'none';
+});
+
+// 배경 클릭 시에도 닫고 싶다면 추가
+overlay.addEventListener('click', (e) => {
+  if (e.target === overlay) {
+    overlay.style.display = 'none';
+  }
+});
+</script>
+
+<!-- 전화상담 팝업 -->
+<!-- <script>
+    
+const overlay1 = document.getElementById('popup-overlay1');
+const callButtons = document.querySelectorAll('.btn-call');
+const closeButton1 = document.getElementById('btn-close-popup1');
+
+// 모든 btn-call 버튼에 클릭 이벤트 할당
+callButtons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    overlay1.style.display = 'flex';
+  });
+});
+
+// 취소 버튼 클릭 시 닫기
+closeButton1.addEventListener('click', () => {
+  overlay1.style.display = 'none';
+});
+
+// 배경 클릭 시 닫기 (사용자 편의성)
+overlay1.addEventListener('click', (e) => {
+  if (e.target === overlay1) {
+    overlay1.style.display = 'none';
+  }
+});
+</script> -->
+
+<script>
+const name_popup = document.getElementById('name_popup');
+const phone_popup = document.getElementById('phone_popup');
+const phone_reg_popup = document.getElementById('phone_reg_popup');
+const agree_popup = document.getElementById('agree_popup');
+const submit_popup = document.getElementById('submit_popup');
+const error_popup = document.getElementById('error_popup');
+
+name_popup.addEventListener('click', (e) => {
+	if (e.target === name_popup) {
+		name_popup.style.display = 'none';
+	}
+});
+
+phone_popup.addEventListener('click', (e) => {
+	if (e.target === phone_popup) {
+		phone_popup.style.display = 'none';
+	}
+});
+
+phone_reg_popup.addEventListener('click', (e) => {
+	if (e.target === phone_reg_popup) {
+		phone_reg_popup.style.display = 'none';
+	}
+});
+
+agree_popup.addEventListener('click', (e) => {
+	if (e.target === agree_popup) {
+		agree_popup.style.display = 'none';
+	}
+});
+
+submit_popup.addEventListener('click', (e) => {
+	if (e.target === submit_popup) {
+		submit_popup.style.display = 'none';
+	}
+});
+
+error_popup.addEventListener('click', (e) => {
+	if (e.target === error_popup) {
+		error_popup.style.display = 'none';
+	}
+});
+</script>
+
+</html>
